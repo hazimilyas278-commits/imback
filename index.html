@@ -1,0 +1,1136 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cinematic Intro — Editbyzim</title>
+    <!-- Tailwind CSS untuk susun atur dan penggayaan utiliti -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Tone.js untuk kesan bunyi sinematik secara sintetik tanpa fail audio luar -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+    <!-- Google Fonts: Instrument Serif & Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+
+    <style>
+        /* Penggayaan tersuai untuk suasana sinematik dan realistik */
+        :root {
+            --accent-orange: #ff6b1a;
+            --accent-glow: rgba(255, 107, 26, 0.75);
+            --bg-dark: #060504;
+            --bg-light: #f4f2ee;
+        }
+
+        * {
+            box-sizing: border-box;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body, html {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            background-color: var(--bg-dark);
+            font-family: 'Inter', sans-serif;
+            transition: background-color 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        /* Tekstur Ira Filem (Film Grain) Animasi untuk rasa "Real" */
+        .film-grain {
+            position: fixed;
+            inset: -50%;
+            width: 200%;
+            height: 200%;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)' opacity='0.14'/%3E%3C/svg%3E");
+            pointer-events: none;
+            z-index: 50;
+            animation: grainShift 0.35s steps(3) infinite;
+            mix-blend-mode: overlay;
+        }
+
+        @keyframes grainShift {
+            0% { transform: translate(0, 0); }
+            33% { transform: translate(-2%, 3%); }
+            66% { transform: translate(3%, -2%); }
+            100% { transform: translate(-1%, -1%); }
+        }
+
+        /* Kesan Vignette Sinematik */
+        .vignette {
+            position: fixed;
+            inset: 0;
+            background: radial-gradient(circle at center, transparent 45%, rgba(0, 0, 0, 0.55) 100%);
+            pointer-events: none;
+            z-index: 45;
+            transition: opacity 0.8s ease;
+        }
+
+        /* Cahaya Horizon Oren Bawah (Babak 1) */
+        .horizon-glow {
+            position: fixed;
+            bottom: -18vh;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 130vw;
+            height: 45vh;
+            background: radial-gradient(ellipse at center, rgba(255, 102, 26, 0.85) 0%, rgba(217, 68, 12, 0.45) 45%, rgba(0, 0, 0, 0) 75%);
+            filter: blur(45px);
+            pointer-events: none;
+            z-index: 5;
+            transition: opacity 0.9s ease, transform 1.2s ease;
+            animation: pulseHorizon 5s ease-in-out infinite alternate;
+        }
+
+        @keyframes pulseHorizon {
+            0% { transform: translateX(-50%) scale(1); opacity: 0.85; }
+            100% { transform: translateX(-48%) scale(1.06); opacity: 1; }
+        }
+
+        /* Tipografi Editorial Serif */
+        .font-editorial {
+            font-family: 'Instrument Serif', Georgia, serif;
+            font-style: italic;
+            letter-spacing: -0.01em;
+        }
+
+        /* Kesan Chromatic Aberration (Ralat Warna Optik Realistik) saat Transisi Zoom */
+        .chromatic-zoom {
+            animation: chromaticBlast 0.95s cubic-bezier(0.7, 0, 0.84, 0) forwards;
+        }
+
+        @keyframes chromaticBlast {
+            0% {
+                transform: scale(1);
+                filter: blur(0px);
+                text-shadow: 0 0 0 rgba(255,0,0,0), 0 0 0 rgba(0,255,255,0);
+                opacity: 1;
+            }
+            40% {
+                transform: scale(1.35);
+                filter: blur(1.5px);
+                text-shadow: -8px 0 4px rgba(255, 50, 20, 0.8), 8px 0 4px rgba(40, 180, 255, 0.8);
+                opacity: 0.95;
+            }
+            100% {
+                transform: scale(4.2);
+                filter: blur(18px);
+                text-shadow: -28px 0 12px rgba(255, 50, 20, 0), 28px 0 12px rgba(40, 180, 255, 0);
+                opacity: 0;
+            }
+        }
+
+        /* Sfera Cahaya Matahari Mengembang */
+        .sun-burst {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            background: radial-gradient(circle, #fff5eb 0%, #ff7b29 45%, #e64a00 80%, transparent 100%);
+            transform: translate(-50%, -50%) scale(0);
+            filter: blur(12px);
+            pointer-events: none;
+            z-index: 15;
+            opacity: 0;
+        }
+
+        .sun-burst-active {
+            animation: sunExpand 1.1s cubic-bezier(0.65, 0, 0.35, 1) forwards;
+        }
+
+        @keyframes sunExpand {
+            0% { transform: translate(-50%, -50%) scale(0.2); opacity: 0; }
+            35% { transform: translate(-50%, -50%) scale(4.5); opacity: 0.95; filter: blur(18px); }
+            100% { transform: translate(-50%, -50%) scale(32); opacity: 0; filter: blur(40px); }
+        }
+
+        /* Animasi Bunga 3D (12 Kelopak Realistik) */
+        .flower-container {
+            transition: transform 1.2s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.8s ease;
+        }
+
+        .flower-spin-slow {
+            animation: spinSlow 24s linear infinite;
+        }
+
+        @keyframes spinSlow {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        /* Kotak Input AI UI dengan Cahaya Tepi Berjalan */
+        .ai-input-box {
+            background: linear-gradient(145deg, rgba(28, 25, 23, 0.88), rgba(16, 14, 13, 0.95));
+            border: 1px solid rgba(255, 123, 41, 0.38);
+            box-shadow: 
+                0 20px 50px rgba(0, 0, 0, 0.75),
+                0 0 28px rgba(255, 107, 26, 0.18),
+                inset 0 1px 1px rgba(255, 255, 255, 0.08);
+            backdrop-filter: blur(16px);
+            transition: all 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        .ai-input-box.active-glow {
+            border-color: rgba(255, 123, 41, 0.85);
+            box-shadow: 
+                0 25px 60px rgba(0, 0, 0, 0.85),
+                0 0 42px rgba(255, 107, 26, 0.38),
+                inset 0 0 15px rgba(255, 107, 26, 0.12);
+        }
+
+        /* Kursor Menaip Berkelip */
+        .typing-cursor {
+            display: inline-block;
+            width: 2px;
+            height: 1.2em;
+            background-color: #ff8533;
+            margin-left: 3px;
+            vertical-align: middle;
+            animation: blinkCursor 0.75s infinite;
+        }
+
+        @keyframes blinkCursor {
+            0%, 49% { opacity: 1; }
+            50%, 100% { opacity: 0; }
+        }
+
+        /* Kanvas Jejak Cahaya (Light Orb Trail) */
+        #orbCanvas {
+            position: fixed;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 30;
+        }
+    </style>
+</head>
+<body class="text-white flex items-center justify-center relative">
+
+    <!-- Lapisan Tekstur Filem & Vignette -->
+    <div class="film-grain"></div>
+    <div id="vignette" class="vignette"></div>
+
+    <!-- Cahaya Horizon Oren (Babak 1) -->
+    <div id="horizonGlow" class="horizon-glow"></div>
+
+    <!-- Letusan Cahaya Matahari (Transisi Babak 1 ke Babak 2) -->
+    <div id="sunBurst" class="sun-burst"></div>
+
+    <!-- Kanvas untuk Bebola Cahaya & Jejak Ekor Realistik -->
+    <canvas id="orbCanvas"></canvas>
+
+    <!-- ========================================== -->
+    <!-- SKRIN PERMULAAN (UNTUK AKTIFKAN AUDIO & HD) -->
+    <!-- ========================================== -->
+    <div id="startOverlay" class="fixed inset-0 z-50 flex flex-col items-center justify-center bg-[#060504]/90 backdrop-blur-md transition-opacity duration-700 px-6 text-center">
+        <!-- Butang Rakam & Simpan Video di Penjuru Atas Kiri -->
+        <button id="recordAndPlayBtn" class="fixed top-5 left-5 sm:top-6 sm:left-6 z-50 group inline-flex items-center gap-2 px-4 py-2.5 sm:px-5 sm:py-3 rounded-full bg-white/10 hover:bg-white/15 border border-orange-500/40 text-orange-200 font-medium text-xs sm:text-sm shadow-[0_0_25px_rgba(255,107,26,0.2)] hover:scale-105 active:scale-95 transition-all duration-300 cursor-pointer backdrop-blur-md" title="Rakam dan muat turun video intro">
+            <span class="w-2.5 h-2.5 rounded-full bg-red-500 animate-pulse shadow-[0_0_10px_#ef4444]"></span>
+            <span>xxx</span>
+        </button>
+
+        <div class="mb-6 relative">
+            <div class="w-16 h-16 rounded-full bg-orange-500/20 flex items-center justify-center animate-pulse">
+                <div class="w-6 h-6 rounded-full bg-orange-500 shadow-[0_0_25px_#ff6b1a]"></div>
+            </div>
+        </div>
+        <h1 class="font-editorial text-4xl sm:text-5xl text-stone-100 mb-2 tracking-wide">Want To Know Me?</h1>
+        <p class="text-stone-400 text-sm sm:text-base max-w-md mb-8 font-light">
+            Click The Orange
+        </p>
+        <div class="flex flex-wrap items-center justify-center gap-3">
+            <button id="playIntroBtn" class="group relative inline-flex items-center gap-3 px-8 py-4 rounded-full bg-gradient-to-r from-orange-600 to-amber-500 text-white font-medium text-base shadow-[0_0_35px_rgba(255,107,26,0.5)] hover:shadow-[0_0_50px_rgba(255,107,26,0.8)] hover:scale-105 active:scale-95 transition-all duration-300 cursor-pointer">
+                <svg class="w-5 h-5 fill-current" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+                <span>Start</span>
+            </button>
+        </div>
+
+        <!-- Input Nama Subjek -->
+        <div class="mt-8 flex items-center gap-2 bg-white/5 border border-white/10 rounded-full px-4 py-1.5">
+            <input id="customNameInput" type="text" value="Editbyzim" maxlength="20" class="bg-transparent text-xs text-orange-300 font-medium focus:outline-none w-32 text-center border-b border-orange-500/40 focus:border-orange-400" title="Tukar nama dalam intro" aria-label="Nama Subjek">
+        </div>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- BABAK 1: TEKS EDITORIAL ("Every great story...") -->
+    <!-- ========================================== -->
+    <section id="scene1" class="fixed inset-0 z-20 flex flex-col items-center justify-center px-6 pointer-events-none opacity-0 transition-opacity duration-700">
+        <div id="storySentence" class="font-editorial text-3xl sm:text-5xl md:text-6xl text-stone-100 text-center leading-tight drop-shadow-[0_4px_24px_rgba(0,0,0,0.8)]">
+            <span id="word1" class="opacity-0 transition-opacity duration-500">Every</span>
+            <span id="word2" class="opacity-0 transition-opacity duration-500">great</span>
+            <span id="word3" class="opacity-0 transition-opacity duration-500">story</span>
+            <span id="word4" class="opacity-0 transition-opacity duration-500">starts</span>
+            <span id="word5" class="opacity-0 transition-opacity duration-500">with</span>
+            <span id="word6" class="opacity-0 transition-opacity duration-500 relative inline-block">
+                a hello.
+                <!-- Garis bawah cahaya lukisan tangan -->
+                <svg id="underlineSvg" class="absolute -bottom-2 left-0 w-full h-3 overflow-visible opacity-0 transition-opacity duration-300" viewBox="0 0 120 12" preserveAspectRatio="none">
+                    <path id="underlinePath" d="M2,7 Q35,2 65,8 T118,5" fill="none" stroke="#ff7b29" stroke-width="2.5" stroke-linecap="round" stroke-dasharray="130" stroke-dashoffset="130"/>
+                </svg>
+            </span>
+        </div>
+
+        <!-- Teks Fokus Kedua: "...a hello." -->
+        <div id="helloFocus" class="font-editorial text-5xl sm:text-7xl md:text-8xl text-stone-50 text-center hidden opacity-0 transition-all duration-500 drop-shadow-[0_0_30px_rgba(255,140,60,0.4)]">
+            ...a hello.
+        </div>
+    </section>
+
+    <!-- ========================================== -->
+    <!-- BABAK 2: LATAR CERAH & BUNGA 3D ("Meet ...") -->
+    <!-- ========================================== -->
+    <section id="scene2" class="fixed inset-0 z-20 flex flex-col items-center justify-center px-6 pointer-events-none opacity-0 transition-opacity duration-700">
+        <!-- Bunga 3D 12-Kelopak dengan Pencahayaan Realistik -->
+        <div id="heroFlowerWrapper" class="flower-container relative w-44 h-44 sm:w-56 sm:h-56 md:w-64 md:h-64 flex items-center justify-center mb-10 scale-50">
+            <!-- Bayang lembut di belakang bunga -->
+            <div class="absolute inset-4 rounded-full bg-orange-500/20 blur-2xl"></div>
+            
+            <svg id="heroFlowerSvg" class="w-full h-full flower-spin-slow drop-shadow-[0_18px_28px_rgba(180,70,10,0.28)]" viewBox="0 0 200 200">
+                <defs>
+                    <!-- Gradien 3D untuk setiap kelopak -->
+                    <linearGradient id="petalGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                        <stop offset="0%" stop-color="#ffaa55"/>
+                        <stop offset="45%" stop-color="#f26b1d"/>
+                        <stop offset="85%" stop-color="#c94408"/>
+                        <stop offset="100%" stop-color="#8f2900"/>
+                    </linearGradient>
+                    <linearGradient id="petalHighlight" x1="0%" y1="0%" x2="0%" y2="100%">
+                        <stop offset="0%" stop-color="#ffd8a8" stop-opacity="0.9"/>
+                        <stop offset="100%" stop-color="#ff6b1a" stop-opacity="0"/>
+                    </linearGradient>
+                    <radialGradient id="centerCore" cx="50%" cy="50%" r="50%">
+                        <stop offset="0%" stop-color="#ffb870"/>
+                        <stop offset="70%" stop-color="#d94e0b"/>
+                        <stop offset="100%" stop-color="#7a2200"/>
+                    </radialGradient>
+                </defs>
+                <g id="flowerPetalsGroup" transform="translate(100,100)"></g>
+                <!-- Teras Tengah Bunga -->
+                <circle cx="100" cy="100" r="9" fill="url(#centerCore)"/>
+                <circle cx="98" cy="98" r="3" fill="#ffe0bd" opacity="0.7"/>
+            </svg>
+        </div>
+
+        <!-- Teks Minimalis "Meet [Nama]" -->
+        <p id="meetText" class="text-stone-700 text-xs sm:text-sm tracking-[0.38em] uppercase font-medium opacity-0 translate-y-3 transition-all duration-700">
+            Meet <span class="subject-name-display">Editbyzim</span>
+        </p>
+    </section>
+
+    <!-- ========================================== -->
+    <!-- BABAK 3: ANTARAMUKA AI ("Welcome, ...") -->
+    <!-- ========================================== -->
+    <section id="scene3" class="fixed inset-0 z-20 flex flex-col items-center justify-center px-4 sm:px-6 pointer-events-none opacity-0 transition-opacity duration-700">
+        <!-- Tajuk Utama dengan Ikon Bunga Kecil -->
+        <div id="welcomeHeader" class="flex items-center gap-3 sm:gap-4 mb-6 sm:mb-8 translate-y-4 opacity-0 transition-all duration-700">
+            <!-- Ikon Bunga Mini -->
+            <svg class="w-8 h-8 sm:w-11 sm:h-11 flower-spin-slow drop-shadow-[0_0_15px_rgba(255,107,26,0.6)]" viewBox="0 0 200 200">
+                <g id="miniFlowerPetals" transform="translate(100,100)"></g>
+                <circle cx="100" cy="100" r="9" fill="#ff7b29"/>
+            </svg>
+            <h2 class="font-editorial text-4xl sm:text-6xl text-stone-100 tracking-tight">
+                Welcome, <span class="subject-name-display">Editbyzim</span>
+            </h2>
+        </div>
+
+        <!-- Kotak Prompt AI Moden -->
+        <div id="aiPromptContainer" class="ai-input-box w-full max-w-xl rounded-2xl p-4 sm:p-5 translate-y-6 opacity-0 transition-all duration-700">
+            <!-- Kawasan Teks Taipan -->
+            <div class="min-h-[44px] sm:min-h-[52px] flex items-center text-base sm:text-lg mb-4 px-1">
+                <span id="promptPlaceholder" class="text-stone-500 font-light">What are you building today?</span>
+                <span id="typedPromptText" class="text-stone-100 font-normal hidden"></span>
+                <span id="promptCursor" class="typing-cursor hidden"></span>
+            </div>
+
+            <!-- Bar Kawalan Bawah Kotak Prompt -->
+            <div class="flex items-center justify-between pt-2 border-t border-white/5">
+                <!-- Butang Kiri (+, Chat, Cowork) -->
+                <div class="flex items-center gap-2">
+                    <div class="w-8 h-8 rounded-full bg-white/5 border border-white/10 flex items-center justify-center text-stone-400">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
+                    </div>
+                    <div class="flex items-center bg-white/5 rounded-full p-0.5 border border-white/10 text-xs">
+                        <span class="px-3 py-1 rounded-full bg-white/10 text-stone-200 font-medium">Chat</span>
+                        <span class="px-3 py-1 text-stone-500">Cowork</span>
+                    </div>
+                </div>
+
+                <!-- Butang Kanan (Mikrofon & Butang Hantar Oren) -->
+                <div class="flex items-center gap-2.5">
+                    <!-- Ikon Mikrofon -->
+                    <div class="w-8 h-8 rounded-full flex items-center justify-center text-stone-400">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/>
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M19 10v2a7 7 0 0 1-14 0v-2M12 19v4m-4 0h8"/>
+                        </svg>
+                    </div>
+
+                    <!-- Butang Gelombang / Hantar -->
+                    <div id="submitActionBtn" class="w-9 h-9 rounded-xl bg-white/10 flex items-center justify-center text-stone-200 transition-all duration-300">
+                        <!-- Ikon Gelombang Suara (Awal) -->
+                        <svg id="waveIcon" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" d="M4 10v4M8 7v10M12 4v16M16 7v10M20 10v4"/>
+                        </svg>
+                        <!-- Ikon Anak Panah Atas (Aktif bila teks ditaip) -->
+                        <svg id="arrowUpIcon" class="w-4 h-4 hidden text-white" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 19V5m-7 7l7-7 7 7"/>
+                        </svg>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ========================================== -->
+    <!-- KAWALAN PEMAIN VIDEO & TIMELINE DI BAWAH -->
+    <!-- ========================================== -->
+    <div id="playerControls" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-40 flex items-center gap-3 px-4 py-2 rounded-full bg-black/50 border border-white/10 backdrop-blur-md opacity-0 pointer-events-none transition-opacity duration-500">
+        <div id="recIndicator" class="hidden items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-red-500/20 border border-red-500/40 text-red-400 text-[11px] font-medium">
+            <span class="w-2 h-2 rounded-full bg-red-500 animate-ping"></span>
+            <span>REC</span>
+        </div>
+        <button id="replayBtn" class="text-xs text-stone-300 hover:text-orange-400 flex items-center gap-1.5 px-2 py-1 transition cursor-pointer" title="Ulang Semula">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+            <span>Ulang</span>
+        </button>
+        <div class="w-28 sm:w-44 h-1 bg-white/15 rounded-full overflow-hidden">
+            <div id="progressBar" class="h-full bg-gradient-to-r from-orange-500 to-amber-400 w-0 transition-all duration-100"></div>
+        </div>
+        <span id="timeDisplay" class="text-[11px] font-mono text-stone-400">00:00</span>
+    </div>
+
+    <!-- Kotak Mesej Status (Menggantikan alert) -->
+    <div id="toastMessage" class="fixed top-6 left-1/2 -translate-x-1/2 z-50 px-5 py-3 rounded-2xl bg-stone-900/95 border border-orange-500/40 text-stone-100 text-xs sm:text-sm shadow-2xl backdrop-blur-md opacity-0 pointer-events-none transition-all duration-300 text-center max-w-sm">
+    </div>
+
+    <!-- ========================================== -->
+    <!-- SKRIN TAMAT (OUTRO FLASH & BUTANG AKSI) -->
+    <!-- ========================================== -->
+    <div id="endOverlay" class="fixed inset-0 z-30 flex flex-col items-center justify-center bg-[#060504] opacity-0 pointer-events-none transition-opacity duration-700 px-6 text-center">
+        <p class="text-orange-400 text-xs uppercase tracking-[0.3em] mb-3">No Pain No Gain</p>
+        <h3 class="font-editorial text-4xl sm:text-6xl text-white mb-6">
+            "Hi, I'm <span class="subject-name-display">Editbyzim</span>"
+        </h3>
+        <div class="flex flex-wrap items-center justify-center gap-3">
+            <button id="replayFinalBtn" class="px-6 py-3 rounded-full bg-orange-600 hover:bg-orange-500 text-white text-sm font-medium shadow-[0_0_25px_rgba(255,107,26,0.45)] transition cursor-pointer">
+                Mulakan
+            </button>
+            <a id="downloadVideoBtn" class="hidden items-center gap-2 px-6 py-3 rounded-full bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-medium shadow-[0_0_25px_rgba(16,185,129,0.45)] transition cursor-pointer">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+                <span>Muat Turun Video</span>
+            </a>
+            <button id="changeNameBtn" class="px-6 py-3 rounded-full bg-white/10 hover:bg-white/15 text-stone-200 text-sm font-medium border border-white/10 transition cursor-pointer">
+                IT JUST BEGINNING
+            </button>
+        </div>
+    </div>
+
+    <script>
+        /**
+         * SISTEM ANIMASI INTRO SINEMATIK ("EDITBYZIM")
+         * Serasi sepenuhnya dengan GitHub Pages, pelayar moden, dan peranti mudah alih.
+         */
+
+        // --- 1. PENJANA KELOPAK BUNGA 3D REALISTIK ---
+        function generateFlowerPetals(containerId, count = 12, isMini = false) {
+            const group = document.getElementById(containerId);
+            if (!group) return;
+            group.innerHTML = '';
+
+            for (let i = 0; i < count; i++) {
+                const angle = (360 / count) * i;
+                const petalWrapper = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+                petalWrapper.setAttribute('transform', `rotate(${angle})`);
+
+                const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+                path.setAttribute('d', 'M 0,-8 C 14,-28 24,-62 6,-88 C -4,-74 -12,-42 0,-8 Z');
+                path.setAttribute('fill', isMini ? '#ff731c' : 'url(#petalGrad)');
+                if (!isMini) {
+                    path.setAttribute('stroke', '#ffbe7d');
+                    path.setAttribute('stroke-width', '0.5');
+                    path.setAttribute('stroke-opacity', '0.5');
+                }
+                petalWrapper.appendChild(path);
+
+                if (!isMini) {
+                    const highlight = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+                    highlight.setAttribute('d', 'M 1,-14 C 10,-32 16,-58 5,-80');
+                    highlight.setAttribute('fill', 'none');
+                    highlight.setAttribute('stroke', 'url(#petalHighlight)');
+                    highlight.setAttribute('stroke-width', '1.8');
+                    highlight.setAttribute('stroke-linecap', 'round');
+                    petalWrapper.appendChild(highlight);
+                }
+
+                group.appendChild(petalWrapper);
+            }
+        }
+
+        generateFlowerPetals('flowerPetalsGroup', 12, false);
+        generateFlowerPetals('miniFlowerPetals', 12, true);
+
+        // --- 2. SISTEM KANVAS BEBOLA CAHAYA & JEJAK EKOR (LIGHT ORB) ---
+        const canvas = document.getElementById('orbCanvas');
+        const ctx = canvas.getContext('2d');
+        let width, height;
+
+        function resizeCanvas() {
+            width = canvas.width = window.innerWidth;
+            height = canvas.height = window.innerHeight;
+        }
+        window.addEventListener('resize', resizeCanvas);
+        resizeCanvas();
+
+        const orb = {
+            x: 0.22,
+            y: 0.45,
+            targetX: 0.22,
+            targetY: 0.45,
+            visible: false,
+            scale: 1,
+            trail: [],
+            maxTrail: 28,
+            sparkParticles: []
+        };
+
+        function updateAndDrawOrb() {
+            ctx.clearRect(0, 0, width, height);
+
+            if (orb.visible) {
+                orb.x += (orb.targetX - orb.x) * 0.14;
+                orb.y += (orb.targetY - orb.y) * 0.14;
+
+                const px = orb.x * width;
+                const py = orb.y * height;
+
+                orb.trail.push({ x: px, y: py, alpha: 1 });
+                if (orb.trail.length > orb.maxTrail) {
+                    orb.trail.shift();
+                }
+
+                if (Math.random() < 0.45) {
+                    orb.sparkParticles.push({
+                        x: px + (Math.random() - 0.5) * 8,
+                        y: py + (Math.random() - 0.5) * 8,
+                        vx: (Math.random() - 0.5) * 1.2,
+                        vy: (Math.random() - 0.5) * 1.2 - 0.3,
+                        life: 1,
+                        size: Math.random() * 2.2 + 0.8
+                    });
+                }
+
+                for (let i = 0; i < orb.trail.length; i++) {
+                    const point = orb.trail[i];
+                    const ratio = i / orb.trail.length;
+                    const radius = ratio * 10 * orb.scale;
+
+                    ctx.beginPath();
+                    ctx.arc(point.x, point.y, radius, 0, Math.PI * 2);
+                    ctx.fillStyle = `rgba(255, 115, 28, ${ratio * 0.35})`;
+                    ctx.fill();
+                }
+
+                const gradient = ctx.createRadialGradient(px, py, 0, px, py, 48 * orb.scale);
+                gradient.addColorStop(0, 'rgba(255, 245, 225, 1)');
+                gradient.addColorStop(0.2, 'rgba(255, 130, 40, 0.85)');
+                gradient.addColorStop(0.55, 'rgba(255, 80, 10, 0.25)');
+                gradient.addColorStop(1, 'rgba(255, 80, 10, 0)');
+
+                ctx.beginPath();
+                ctx.arc(px, py, 48 * orb.scale, 0, Math.PI * 2);
+                ctx.fillStyle = gradient;
+                ctx.fill();
+
+                ctx.beginPath();
+                ctx.arc(px, py, 4.5 * orb.scale, 0, Math.PI * 2);
+                ctx.fillStyle = '#ffffff';
+                ctx.fill();
+            } else if (orb.trail.length > 0) {
+                orb.trail.shift();
+            }
+
+            for (let i = orb.sparkParticles.length - 1; i >= 0; i--) {
+                const p = orb.sparkParticles[i];
+                p.x += p.vx;
+                p.y += p.vy;
+                p.life -= 0.03;
+
+                if (p.life <= 0) {
+                    orb.sparkParticles.splice(i, 1);
+                } else {
+                    ctx.beginPath();
+                    ctx.arc(p.x, p.y, p.size * p.life, 0, Math.PI * 2);
+                    ctx.fillStyle = `rgba(255, 170, 90, ${p.life * 0.8})`;
+                    ctx.fill();
+                }
+            }
+
+            requestAnimationFrame(updateAndDrawOrb);
+        }
+        requestAnimationFrame(updateAndDrawOrb);
+
+        // --- 3. ENJIN AUDIO SINTETIK SINEMATIK (TONE.JS) ---
+        let audioInitialized = false;
+        let padSynth, chimeSynth, whooshNoise, clickSynth;
+        let audioStreamDest = null;
+
+        async function initAudio() {
+            if (audioInitialized) return;
+            try {
+                if (typeof Tone === 'undefined') {
+                    console.warn('Tone.js belum dimuat.');
+                    return;
+                }
+                await Tone.start();
+
+                const rawCtx = Tone.getContext().rawContext;
+                if (rawCtx && typeof rawCtx.createMediaStreamDestination === 'function') {
+                    audioStreamDest = rawCtx.createMediaStreamDestination();
+                    Tone.getDestination().connect(audioStreamDest);
+                }
+
+                // Pad Ambien Hangat Sinematik
+                const reverb = new Tone.Reverb({ decay: 4.5, wet: 0.55 }).toDestination();
+                padSynth = new Tone.PolySynth(Tone.Synth, {
+                    oscillator: { type: 'sine' },
+                    envelope: { attack: 1.2, decay: 1.5, sustain: 0.6, release: 2.5 },
+                    volume: -14
+                }).connect(reverb);
+
+                // Loceng Kristal / Chime untuk Babak Bunga
+                chimeSynth = new Tone.PolySynth(Tone.Synth, {
+                    oscillator: { type: 'triangle' },
+                    envelope: { attack: 0.05, decay: 1.8, sustain: 0.2, release: 2.2 },
+                    volume: -12
+                }).connect(reverb);
+
+                // Deruan Angin Transisi (Whoosh)
+                const filter = new Tone.Filter(600, 'bandpass').connect(reverb);
+                whooshNoise = new Tone.NoiseSynth({
+                    noise: { type: 'pink' },
+                    envelope: { attack: 0.25, decay: 0.6, sustain: 0, release: 0.4 },
+                    volume: -18
+                }).connect(filter);
+
+                // Bunyi Klik Papan Kekunci Realistik
+                clickSynth = new Tone.MembraneSynth({
+                    pitchDecay: 0.01,
+                    octaves: 2,
+                    envelope: { attack: 0.001, decay: 0.04, sustain: 0, release: 0.02 },
+                    volume: -20
+                }).toDestination();
+
+                audioInitialized = true;
+            } catch (e) {
+                console.warn('Audio tidak dapat dimulakan:', e);
+            }
+        }
+
+        function playSoundEffect(type) {
+            if (!audioInitialized) return;
+            try {
+                const now = Tone.now();
+                if (type === 'introChord' && padSynth) {
+                    padSynth.triggerAttackRelease(['D3', 'A3', 'E4', 'F#4'], 4.2, now);
+                } else if (type === 'whoosh' && whooshNoise) {
+                    whooshNoise.triggerAttackRelease(0.8, now);
+                } else if (type === 'bloom' && chimeSynth) {
+                    chimeSynth.triggerAttackRelease(['A4', 'E5', 'F#5', 'B5'], 2.8, now);
+                } else if (type === 'keystroke' && clickSynth) {
+                    clickSynth.triggerAttackRelease('C4', '32n', now);
+                } else if (type === 'submit' && chimeSynth) {
+                    chimeSynth.triggerAttackRelease(['D4', 'A4', 'D5', 'F#5'], 1.8, now);
+                }
+            } catch (err) {
+                // Abaikan ralat kecil masa audio
+            }
+        }
+
+        // --- 4. PENGURUSAN TIMELINE & RAKAMAN VIDEO ---
+        let scheduledTimers = [];
+        let progressInterval = null;
+        let startTime = 0;
+        const TOTAL_DURATION = 14200; // 14.2 saat
+
+        let mediaRecorder = null;
+        let recordedChunks = [];
+        let activeDisplayStream = null;
+        let isRecordingMode = false;
+        let toastTimeout = null;
+
+        function showToast(msg, duration = 4000) {
+            const toast = document.getElementById('toastMessage');
+            toast.textContent = msg;
+            toast.style.opacity = '1';
+            if (toastTimeout) clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => {
+                toast.style.opacity = '0';
+            }, duration);
+        }
+
+        function stopRecordingIfActive() {
+            if (mediaRecorder && mediaRecorder.state !== 'inactive') {
+                try {
+                    mediaRecorder.stop();
+                } catch (e) {
+                    console.warn(e);
+                }
+            }
+            if (activeDisplayStream) {
+                activeDisplayStream.getTracks().forEach(track => track.stop());
+                activeDisplayStream = null;
+            }
+            isRecordingMode = false;
+            document.getElementById('recIndicator').classList.add('hidden');
+            document.getElementById('recIndicator').classList.remove('flex');
+        }
+
+        async function startRecordingSession() {
+            // Semak keserasian pelayar (berguna untuk GitHub Pages pada mudah alih / pelayar lama)
+            if (!navigator.mediaDevices || !navigator.mediaDevices.getDisplayMedia || typeof MediaRecorder === 'undefined') {
+                showToast('Pelayar peranti ini tidak menyokong rakaman skrin terbina dalam. Sila guna Chrome/Edge di desktop atau perakam skrin telefon.', 5500);
+                return;
+            }
+
+            try {
+                await initAudio();
+                const displayStream = await navigator.mediaDevices.getDisplayMedia({
+                    video: {
+                        displaySurface: 'browser',
+                        frameRate: { ideal: 60, max: 60 }
+                    },
+                    audio: false,
+                    preferCurrentTab: true
+                });
+
+                activeDisplayStream = displayStream;
+                recordedChunks = [];
+
+                const tracks = [...displayStream.getVideoTracks()];
+                if (audioStreamDest && audioStreamDest.stream.getAudioTracks().length > 0) {
+                    tracks.push(...audioStreamDest.stream.getAudioTracks());
+                }
+                const combinedStream = new MediaStream(tracks);
+
+                const mimeTypes = [
+                    'video/mp4;codecs=avc1',
+                    'video/webm;codecs=vp9,opus',
+                    'video/webm;codecs=vp8,opus',
+                    'video/webm'
+                ];
+                const selectedMime = mimeTypes.find(type => MediaRecorder.isTypeSupported(type)) || '';
+                const recorderOptions = { videoBitsPerSecond: 8000000 };
+                if (selectedMime) recorderOptions.mimeType = selectedMime;
+
+                mediaRecorder = new MediaRecorder(combinedStream, recorderOptions);
+
+                mediaRecorder.ondataavailable = (event) => {
+                    if (event.data && event.data.size > 0) {
+                        recordedChunks.push(event.data);
+                    }
+                };
+
+                mediaRecorder.onstop = () => {
+                    const blobType = selectedMime || 'video/webm';
+                    const ext = blobType.includes('mp4') ? 'mp4' : 'webm';
+                    const blob = new Blob(recordedChunks, { type: blobType });
+                    const url = URL.createObjectURL(blob);
+                    const subjectName = updateSubjectName().replace(/[^a-zA-Z0-9_-]/g, '_');
+                    const fileName = `Intro_${subjectName}.${ext}`;
+
+                    const dlBtn = document.getElementById('downloadVideoBtn');
+                    dlBtn.href = url;
+                    dlBtn.download = fileName;
+                    dlBtn.classList.remove('hidden');
+                    dlBtn.classList.add('inline-flex');
+
+                    const autoLink = document.createElement('a');
+                    autoLink.style.display = 'none';
+                    autoLink.href = url;
+                    autoLink.download = fileName;
+                    document.body.appendChild(autoLink);
+                    autoLink.click();
+                    document.body.removeChild(autoLink);
+
+                    showToast(`Video berjaya disimpan sebagai ${fileName}!`, 5000);
+                };
+
+                displayStream.getVideoTracks()[0].onended = () => {
+                    stopRecordingIfActive();
+                };
+
+                isRecordingMode = true;
+                document.getElementById('recIndicator').classList.remove('hidden');
+                document.getElementById('recIndicator').classList.add('flex');
+                document.getElementById('downloadVideoBtn').classList.add('hidden');
+                document.getElementById('downloadVideoBtn').classList.remove('inline-flex');
+
+                mediaRecorder.start(200);
+                startCinematicSequence();
+            } catch (err) {
+                console.warn('Rakaman dibatalkan atau disekat:', err);
+                showToast('Rakaman dibatalkan. Pastikan anda membenarkan perkongsian tab semasa.', 4500);
+            }
+        }
+
+        function clearAllTimers() {
+            scheduledTimers.forEach(id => {
+                clearTimeout(id);
+                clearInterval(id);
+            });
+            scheduledTimers = [];
+            if (progressInterval) clearInterval(progressInterval);
+        }
+
+        function schedule(fn, delay) {
+            const id = setTimeout(fn, delay);
+            scheduledTimers.push(id);
+        }
+
+        function updateSubjectName() {
+            const rawName = document.getElementById('customNameInput').value.trim();
+            const finalName = rawName.length > 0 ? rawName : 'Editbyzim';
+            document.querySelectorAll('.subject-name-display').forEach(el => {
+                el.textContent = finalName;
+            });
+            document.title = `Cinematic Intro — ${finalName}`;
+            return finalName;
+        }
+
+        function resetVisualState() {
+            document.body.style.backgroundColor = '#060504';
+            document.getElementById('vignette').style.opacity = '1';
+            document.getElementById('horizonGlow').style.opacity = '1';
+            document.getElementById('horizonGlow').style.transform = 'translateX(-50%) scale(1)';
+
+            document.getElementById('scene1').style.opacity = '0';
+            document.getElementById('scene2').style.opacity = '0';
+            document.getElementById('scene3').style.opacity = '0';
+            document.getElementById('endOverlay').style.opacity = '0';
+            document.getElementById('endOverlay').style.pointerEvents = 'none';
+
+            const storySentence = document.getElementById('storySentence');
+            storySentence.classList.remove('hidden', 'chromatic-zoom');
+            for (let i = 1; i <= 6; i++) {
+                document.getElementById(`word${i}`).style.opacity = '0';
+            }
+            document.getElementById('underlineSvg').style.opacity = '0';
+            const underlinePath = document.getElementById('underlinePath');
+            underlinePath.style.transition = 'none';
+            underlinePath.style.strokeDashoffset = '130';
+
+            const helloFocus = document.getElementById('helloFocus');
+            helloFocus.classList.add('hidden');
+            helloFocus.classList.remove('chromatic-zoom');
+            helloFocus.style.opacity = '0';
+
+            const sunBurst = document.getElementById('sunBurst');
+            sunBurst.classList.remove('sun-burst-active');
+
+            const flowerWrap = document.getElementById('heroFlowerWrapper');
+            flowerWrap.classList.remove('scale-100', 'scale-0');
+            flowerWrap.classList.add('scale-50');
+            document.getElementById('meetText').style.opacity = '0';
+            document.getElementById('meetText').classList.add('translate-y-3');
+
+            document.getElementById('welcomeHeader').style.opacity = '0';
+            document.getElementById('welcomeHeader').classList.add('translate-y-4');
+            const aiBox = document.getElementById('aiPromptContainer');
+            aiBox.style.opacity = '0';
+            aiBox.classList.add('translate-y-6');
+            aiBox.classList.remove('active-glow');
+
+            document.getElementById('promptPlaceholder').classList.remove('hidden');
+            document.getElementById('typedPromptText').classList.add('hidden');
+            document.getElementById('typedPromptText').textContent = '';
+            document.getElementById('promptCursor').classList.add('hidden');
+
+            const submitBtn = document.getElementById('submitActionBtn');
+            submitBtn.className = 'w-9 h-9 rounded-xl bg-white/10 flex items-center justify-center text-stone-200 transition-all duration-300';
+            document.getElementById('waveIcon').classList.remove('hidden');
+            document.getElementById('arrowUpIcon').classList.add('hidden');
+
+            orb.visible = false;
+            orb.trail = [];
+            orb.scale = 1;
+        }
+
+        function startCinematicSequence() {
+            clearAllTimers();
+            const subjectName = updateSubjectName();
+            resetVisualState();
+
+            const startOverlay = document.getElementById('startOverlay');
+            startOverlay.style.opacity = '0';
+            startOverlay.style.pointerEvents = 'none';
+
+            const playerControls = document.getElementById('playerControls');
+            playerControls.style.opacity = '1';
+            playerControls.style.pointerEvents = 'auto';
+
+            startTime = Date.now();
+            progressInterval = setInterval(() => {
+                const elapsed = Date.now() - startTime;
+                const pct = Math.min(100, (elapsed / TOTAL_DURATION) * 100);
+                document.getElementById('progressBar').style.width = `${pct}%`;
+
+                const secs = Math.floor(elapsed / 1000);
+                document.getElementById('timeDisplay').textContent = `00:${secs < 10 ? '0' + secs : secs}`;
+            }, 60);
+
+            // ==========================================================
+            // BABAK 1 (0.0s - 4.5s): Cahaya & "Every great story..."
+            // ==========================================================
+            playSoundEffect('introChord');
+
+            schedule(() => {
+                orb.x = 0.22;
+                orb.y = 0.55;
+                orb.targetX = 0.22;
+                orb.targetY = 0.42;
+                orb.visible = true;
+            }, 200);
+
+            schedule(() => {
+                document.getElementById('scene1').style.opacity = '1';
+                const words = ['word1', 'word2', 'word3', 'word4', 'word5', 'word6'];
+                const targetPositions = [0.25, 0.36, 0.46, 0.56, 0.65, 0.76];
+
+                words.forEach((wId, idx) => {
+                    schedule(() => {
+                        document.getElementById(wId).style.opacity = '1';
+                        orb.targetX = targetPositions[idx];
+                        orb.targetY = idx % 2 === 0 ? 0.43 : 0.47;
+                    }, idx * 240);
+                });
+            }, 800);
+
+            schedule(() => {
+                orb.targetX = 0.68;
+                orb.targetY = 0.54;
+                document.getElementById('underlineSvg').style.opacity = '1';
+                schedule(() => {
+                    orb.targetX = 0.81;
+                    const underlinePath = document.getElementById('underlinePath');
+                    underlinePath.style.transition = 'stroke-dashoffset 0.55s ease-out';
+                    underlinePath.style.strokeDashoffset = '0';
+                }, 120);
+            }, 2350);
+
+            schedule(() => {
+                orb.visible = false;
+                document.getElementById('storySentence').classList.add('hidden');
+                const helloFocus = document.getElementById('helloFocus');
+                helloFocus.classList.remove('hidden');
+                requestAnimationFrame(() => {
+                    helloFocus.style.opacity = '1';
+                });
+            }, 3150);
+
+            schedule(() => {
+                playSoundEffect('whoosh');
+                document.getElementById('helloFocus').classList.add('chromatic-zoom');
+                document.getElementById('sunBurst').classList.add('sun-burst-active');
+                document.getElementById('horizonGlow').style.opacity = '0';
+            }, 3850);
+
+            // ==========================================================
+            // BABAK 2 (4.6s - 7.8s): Latar Cerah & Bunga 3D
+            // ==========================================================
+            schedule(() => {
+                playSoundEffect('bloom');
+                document.getElementById('scene1').style.opacity = '0';
+                document.body.style.backgroundColor = '#f4f2ee';
+                document.getElementById('vignette').style.opacity = '0.22';
+
+                const scene2 = document.getElementById('scene2');
+                scene2.style.opacity = '1';
+
+                const flowerWrap = document.getElementById('heroFlowerWrapper');
+                flowerWrap.classList.remove('scale-50');
+                flowerWrap.classList.add('scale-100');
+
+                schedule(() => {
+                    const meetText = document.getElementById('meetText');
+                    meetText.style.opacity = '1';
+                    meetText.classList.remove('translate-y-3');
+                }, 300);
+            }, 4650);
+
+            schedule(() => {
+                orb.x = 0.28;
+                orb.y = 0.58;
+                orb.targetX = 0.62;
+                orb.targetY = 0.34;
+                orb.scale = 1.25;
+                orb.visible = true;
+            }, 6300);
+
+            schedule(() => {
+                playSoundEffect('whoosh');
+                document.body.style.backgroundColor = '#090807';
+                document.getElementById('vignette').style.opacity = '1';
+                document.getElementById('meetText').style.opacity = '0';
+
+                const flowerWrap = document.getElementById('heroFlowerWrapper');
+                flowerWrap.classList.remove('scale-100');
+                flowerWrap.classList.add('scale-0');
+
+                orb.targetX = 0.35;
+                orb.targetY = 0.38;
+            }, 7250);
+
+            // ==========================================================
+            // BABAK 3 (7.9s - 13.6s): "Welcome, ..." & Kotak AI
+            // ==========================================================
+            schedule(() => {
+                document.getElementById('scene2').style.opacity = '0';
+                const scene3 = document.getElementById('scene3');
+                scene3.style.opacity = '1';
+
+                const header = document.getElementById('welcomeHeader');
+                header.style.opacity = '1';
+                header.classList.remove('translate-y-4');
+
+                const aiBox = document.getElementById('aiPromptContainer');
+                aiBox.style.opacity = '1';
+                aiBox.classList.remove('translate-y-6');
+            }, 7900);
+
+            schedule(() => {
+                orb.scale = 0.95;
+                orb.targetX = 0.25;
+                orb.targetY = 0.58;
+            }, 8400);
+
+            schedule(() => {
+                orb.targetX = 0.55;
+                orb.targetY = 0.63;
+            }, 9100);
+
+            schedule(() => {
+                orb.targetX = 0.72;
+                orb.targetY = 0.60;
+                document.getElementById('aiPromptContainer').classList.add('active-glow');
+            }, 9900);
+
+            schedule(() => {
+                document.getElementById('promptPlaceholder').classList.add('hidden');
+                const typedEl = document.getElementById('typedPromptText');
+                const cursorEl = document.getElementById('promptCursor');
+                typedEl.classList.remove('hidden');
+                cursorEl.classList.remove('hidden');
+
+                const submitBtn = document.getElementById('submitActionBtn');
+                submitBtn.className = 'w-9 h-9 rounded-xl bg-gradient-to-tr from-orange-600 to-amber-500 flex items-center justify-center text-white shadow-[0_0_20px_rgba(255,107,26,0.75)] scale-105 transition-all duration-300';
+                document.getElementById('waveIcon').classList.add('hidden');
+                document.getElementById('arrowUpIcon').classList.remove('hidden');
+
+                const message = `Hi, I'm ${subjectName}`;
+                let charIdx = 0;
+
+                const typeTimer = setInterval(() => {
+                    if (charIdx < message.length) {
+                        typedEl.textContent += message.charAt(charIdx);
+                        playSoundEffect('keystroke');
+                        charIdx++;
+                    } else {
+                        clearInterval(typeTimer);
+                    }
+                }, 95);
+                scheduledTimers.push(typeTimer);
+            }, 10600);
+
+            schedule(() => {
+                playSoundEffect('submit');
+                orb.targetX = 0.5;
+                orb.targetY = 0.5;
+                orb.scale = 3.5;
+
+                const sunBurst = document.getElementById('sunBurst');
+                sunBurst.classList.remove('sun-burst-active');
+                void sunBurst.offsetWidth;
+                sunBurst.classList.add('sun-burst-active');
+            }, 12650);
+
+            schedule(() => {
+                orb.visible = false;
+                document.getElementById('scene3').style.opacity = '0';
+                document.body.style.backgroundColor = '#060504';
+                clearInterval(progressInterval);
+                document.getElementById('progressBar').style.width = '100%';
+
+                if (isRecordingMode) {
+                    stopRecordingIfActive();
+                }
+
+                const endOverlay = document.getElementById('endOverlay');
+                endOverlay.style.opacity = '1';
+                endOverlay.style.pointerEvents = 'auto';
+            }, 13600);
+        }
+
+        // --- 5. PENGENDALI ACARA BUTANG & INPUT ---
+        document.getElementById('customNameInput').addEventListener('input', updateSubjectName);
+        document.getElementById('customNameInput').addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') {
+                document.getElementById('playIntroBtn').click();
+            }
+        });
+
+        document.getElementById('playIntroBtn').addEventListener('click', async () => {
+            await initAudio();
+            document.getElementById('downloadVideoBtn').classList.add('hidden');
+            document.getElementById('downloadVideoBtn').classList.remove('inline-flex');
+            startCinematicSequence();
+        });
+
+        document.getElementById('recordAndPlayBtn').addEventListener('click', async () => {
+            await startRecordingSession();
+        });
+
+        document.getElementById('replayBtn').addEventListener('click', async () => {
+            stopRecordingIfActive();
+            await initAudio();
+            startCinematicSequence();
+        });
+
+        document.getElementById('replayFinalBtn').addEventListener('click', async () => {
+            stopRecordingIfActive();
+            await initAudio();
+            startCinematicSequence();
+        });
+
+        document.getElementById('changeNameBtn').addEventListener('click', () => {
+            stopRecordingIfActive();
+            clearAllTimers();
+            resetVisualState();
+            const startOverlay = document.getElementById('startOverlay');
+            startOverlay.style.opacity = '1';
+            startOverlay.style.pointerEvents = 'auto';
+
+            const playerControls = document.getElementById('playerControls');
+            playerControls.style.opacity = '0';
+            playerControls.style.pointerEvents = 'none';
+
+            document.getElementById('customNameInput').focus();
+        });
+
+        // Sokongan parameter URL untuk GitHub Pages (cth: ?name=Hazim)
+        window.addEventListener('DOMContentLoaded', () => {
+            const params = new URLSearchParams(window.location.search);
+            const urlName = params.get('name');
+            if (urlName && urlName.trim().length > 0) {
+                document.getElementById('customNameInput').value = urlName.trim().slice(0, 20);
+            }
+            updateSubjectName();
+        });
+    </script>
+</body>
+</html>
